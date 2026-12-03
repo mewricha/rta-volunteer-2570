@@ -1,0 +1,4 @@
+*.xls
+*.xlsx
+apps*.csv
+delta*.json

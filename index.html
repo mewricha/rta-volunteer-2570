@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พลทหารอาสา ทบ. 2570</title>
+<meta name="description" content="ความคืบหน้าการรับสมัครพลทหารอาสา กองทัพบก ประจำปี 2570 รายหน่วย รายพื้นที่ และแนวโน้ม">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<script src="lib/d3.min.js"></script>
+<style>
+:root{--bg:#f6f5f0;--panel:#fff;--fg:#1f231d;--muted:#666b61;--line:#dcded5;--grid:#ecede6;--acc:#3f5a2a;--ok:#2e7d4f;--warn:#b4791c;--bad:#b23a2e;--s1:#3f5a2a;--s2:#c07a2c;--s3:#3b6a9a;--s4:#8a4f8f;color-scheme:light;
+  --font:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151815;--panel:#1d211d;--fg:#e7e6df;--muted:#9ba094;--line:#2f352e;--grid:#262b26;--acc:#9cbf78;--ok:#5fb881;--warn:#d9a24a;--bad:#e0685b;--s1:#9cbf78;--s2:#e0a35a;--s3:#7ea4d1;--s4:#c98fcf;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151815;--panel:#1d211d;--fg:#e7e6df;--muted:#9ba094;--line:#2f352e;--grid:#262b26;--acc:#9cbf78;--ok:#5fb881;--warn:#d9a24a;--bad:#e0685b;--s1:#9cbf78;--s2:#e0a35a;--s3:#7ea4d1;--s4:#c98fcf;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:16px}
+h1{font-size:1.4rem;margin:0;font-weight:600}h3{font-size:1rem;margin:0 0 4px;font-weight:600}
+.muted,.note{color:var(--muted);font-size:.83rem}.note{margin:0 0 8px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{flex:0 0 auto;font:inherit;border:0;background:none;color:var(--muted);padding:9px 12px;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--acc);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.filters label{font-size:.83rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+select,button.chip{font:inherit;font-size:.88rem;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);max-width:100%}
+section{display:grid;gap:16px}section[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.tile .l{font-size:.83rem;color:var(--muted)}.tile .v{font-size:1.7rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.tile .v small{font-size:.95rem;color:var(--muted);font-weight:400}.tile .s{font-size:.83rem;color:var(--muted);margin-top:4px}
+.meter{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:8px}.meter div{height:100%;background:var(--acc)}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.ins{border-left:3px solid var(--acc);padding:2px 0 2px 14px}.ins ul{margin:0;padding-left:1.2em;display:grid;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.bars{display:grid;grid-template-columns:minmax(80px,1.3fr) minmax(0,3fr) auto;gap:6px 10px;align-items:center;font-variant-numeric:tabular-nums;font-size:.83rem}
+.bars .lab{font-size:.9rem;overflow-wrap:anywhere}.trk{position:relative;height:14px;background:var(--grid);border-radius:3px;overflow:hidden}
+.fil{position:absolute;inset:0 auto 0 0;border-radius:3px}.goal{position:absolute;top:0;bottom:0;width:2px;background:var(--fg);opacity:.4}.num{text-align:right;white-space:nowrap}
+.chart{position:relative;min-height:220px}.chart svg{display:block;width:100%}
+.chart .tick text{fill:var(--muted);font-size:11px;font-family:var(--font)}.chart .domain,.chart .tick line{stroke:var(--line)}
+.tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:6px;padding:6px 9px;font-size:.8rem;z-index:20;display:none;max-width:260px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.heat{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px;font-size:10px;color:var(--muted)}.heat div{min-height:18px;border-radius:2px}
+.tbox{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.83rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th.t,td.t{text-align:left}td.t{white-space:normal;min-width:110px}
+thead th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600;cursor:pointer;user-select:none}
+thead th[aria-sort="ascending"]::after{content:" ▲"}thead th[aria-sort="descending"]::after{content:" ▼"}
+tbody tr.click{cursor:pointer}tbody tr.click:hover,tbody tr.sel{background:var(--grid)}
+td.neg{color:var(--bad)}.pill{display:inline-flex;gap:5px;align-items:center;font-size:.78rem;padding:0 8px;border:1px solid var(--line);border-radius:999px}.pill i{width:7px;height:7px;border-radius:50%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{font:inherit;font-size:.83rem;border:0;background:var(--panel);color:var(--muted);padding:4px 12px;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.div{display:grid;grid-template-columns:minmax(80px,1.2fr) minmax(0,2fr) minmax(0,2fr);gap:5px 6px;align-items:center;font-size:.8rem;font-variant-numeric:tabular-nums}
+.div .l{display:flex;justify-content:flex-end;align-items:center;gap:4px}.div .r{display:flex;align-items:center;gap:4px}.div span.b{height:14px;border-radius:3px;display:block}
+.mapwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:12px;align-items:start}@media(max-width:760px){.mapwrap{grid-template-columns:1fr}}
+.map{display:flex;justify-content:center}.map svg{width:100%;max-width:460px;height:auto;display:block}.map path{stroke:var(--panel);stroke-width:.6;cursor:pointer}.map path.on{stroke:var(--fg);stroke-width:2}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.83rem;font-variant-numeric:tabular-nums}.kv b{text-align:right}
+details{font-size:.83rem;color:var(--muted)}footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:10px}
+#err{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>การรับสมัครพลทหารอาสา กองทัพบก ประจำปี 2570</h1>
+  <p class="muted" style="margin:4px 0 0">ยอดรายหน่วย ข้อมูล ณ <b id="stamp">—</b> (จากระบบรับสมัคร rcm.rta.mi.th อัปเดตทุก 3 ชั่วโมง ช่วง 06:00–21:00 น.) · โปรไฟล์ผู้สมัครจากไฟล์รายชื่อผู้สมัคร ณ <b id="lasof">—</b> · หน้านี้ไม่มีชื่อ ที่อยู่ หรือข้อมูลรายบุคคลของผู้สมัคร</p>
+</header>
+<div class="card" id="err" style="border-color:var(--bad)">โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-tab="overview" aria-selected="true">ภาพรวม</button>
+  <button role="tab" data-tab="trend" aria-selected="false">แนวโน้ม</button>
+  <button role="tab" data-tab="units" aria-selected="false">รายหน่วย</button>
+  <button role="tab" data-tab="people" aria-selected="false">ผู้สมัคร</button>
+  <button role="tab" data-tab="gaps" aria-selected="false">ขาด/เกินยอด</button>
+  <button role="tab" data-tab="map" aria-selected="false">แผนที่จังหวัด</button>
+</nav>
+<div class="filters" id="filters">
+  <label>กองทัพภาค/นขต. <select id="f-grp"><option value="">ทั้งหมด</option></select></label>
+  <label>หน่วย <select id="f-unit"><option value="">ทุกหน่วย</option></select></label>
+  <label>สถานะ (ตาราง) <select id="f-st"><option value="">ทุกหน่วย</option><option value="short">ยังขาด</option><option value="full">เต็มแล้ว</option><option value="b50">ต่ำกว่า 50%</option></select></label>
+  <span class="muted" id="f-note"></span>
+</div>
+
+<section id="overview">
+  <div class="tiles">
+    <div class="card tile"><div class="l">ยอดสมัคร / อัตราเปิดรับ</div><div class="v" id="k-apps">—</div><div class="s" id="k-apps-s"></div></div>
+    <div class="card tile"><div class="l">อัตราที่ครบแล้ว / อัตราเปิดรับ</div><div class="v" id="k-fill">—</div><div class="meter"><div id="k-meter"></div></div><div class="s" id="k-fill-s"></div></div>
+    <div class="card tile"><div class="l">หน่วยที่เต็มแล้ว</div><div class="v" id="k-full">—</div><div class="s" id="k-full-s"></div></div>
+    <div class="card tile"><div class="l">หน่วยที่ยังขาด</div><div class="v" id="k-short">—</div><div class="s" id="k-short-s"></div></div>
+  </div>
+  <div class="ins"><h3>สรุปสำคัญ</h3><ul id="ins-overview"></ul></div>
+  <div class="grid">
+    <div class="card"><h3>ความคืบหน้าราย นขต.ทบ.</h3><p class="note">นับตามหน่วยต้นสังกัด · ร้อยละนับแต่ละหน่วยไม่เกินยอดเปิดรับ (ส่วนเกินไม่ชดเชยหน่วยอื่น) · เส้นตั้ง = ยอดเปิดรับ</p><div id="grp-bars"></div></div>
+    <div class="card"><h3>ประเภทผู้สมัครและผลัด</h3><p class="note">จากระบบรับสมัคร ข้อมูล ณ <span class="stamp2"></span> · ตามตัวกรอง</p><div id="web-bars"></div></div>
+  </div>
+  <div class="card"><h3>ตาราง นขต.ทบ.</h3><p class="note">คลิกหัวคอลัมน์เพื่อเรียง</p><div class="tbox" id="tb-grp"></div></div>
+</section>
+
+<section id="trend" hidden>
+  <div class="ins"><h3>สรุปสำคัญ</h3><ul id="ins-trend"></ul></div>
+  <div class="grid">
+    <div class="card"><h3>ผู้สมัครใหม่รายวัน · <span class="scope"></span></h3><p class="note">แท่ง = รายวัน · เส้น = ค่าเฉลี่ย 7 วัน · วันล่าสุดยังไม่ครบวัน</p><div class="chart" id="c-daily"></div></div>
+    <div class="card"><h3>ยอดสะสมเทียบเป้า · <span class="scope"></span></h3><p class="note">เส้นประ = ยอดเปิดรับ · เส้นเทา = ผู้สมัครสะสมทั้งหมด · เส้นหนา = ผู้สมัครที่นับได้ (ไม่เกินยอดแต่ละหน่วย)</p><div class="chart" id="c-cum"></div></div>
+    <div class="card"><h3>ร้อยละสะสม (นับไม่เกินยอดหน่วย)</h3><p class="note">เส้นหนา = ตามตัวกรอง · เส้นบาง = ทภ.1–4</p><div class="chart" id="c-pct"></div><div class="legend" id="pct-leg"></div></div>
+    <div class="card"><h3>ช่วงเวลาที่สมัคร (วัน × ชั่วโมง)</h3><p class="note">จากไฟล์รายชื่อผู้สมัคร ณ <span class="lasof2"></span> · สีเข้ม = สมัครมาก · ตามตัวกรอง นขต.</p><div id="c-heat"></div></div>
+  </div>
+  <div class="card"><h3>ตารางรายวัน</h3><p class="note">ข้อมูลรายวันถึง 2 ธ.ค. 69 มาจากไฟล์รายชื่อผู้สมัคร หลังจากนั้นมาจากยอดในระบบรอบล่าสุดของแต่ละวัน</p><div class="tbox" id="tb-daily"></div></div>
+</section>
+
+<section id="units" hidden>
+  <div class="ins"><h3>สรุปสำคัญ</h3><ul id="ins-units"></ul></div>
+  <div class="card"><h3>หน่วยเปิดรับของ ทบ.</h3><p class="note">คลิกหัวคอลัมน์เพื่อเรียง · คลิกแถวเพื่อเลือกหน่วย · วันถึงยอด = ส่วนขาด ÷ อัตราสมัคร 7 วันล่าสุด (ประมาณการแบบเส้นตรง) · คนในจังหวัด = ผู้สมัครที่ภูมิลำเนาอยู่จังหวัดเดียวกับหน่วย (จากไฟล์รายชื่อผู้สมัคร)</p><div class="tbox" id="tb-units"></div></div>
+  <div class="card"><h3>ขาด–เกิน แบบสองฝั่ง · <span class="scope"></span></h3><p class="note">ซ้าย (แดง) = ส่วนที่ยังขาด · ขวา (เทา) = ส่วนเกิน · ไม่เลือกตัวกรองจะแสดงราย นขต. เลือก นขต. แล้วจะแสดงรายหน่วย (ขาด/เกินมากสุด 30 หน่วย)</p><div id="c-div"></div></div>
+</section>
+
+<section id="people" hidden>
+  <div class="ins"><h3>สรุปสำคัญ</h3><ul id="ins-people"></ul></div>
+  <p class="muted" style="margin:0">โปรไฟล์ผู้สมัครของ <b class="pscope"></b> จำนวน <b id="p-n">—</b> คน จากไฟล์รายชื่อผู้สมัคร ณ <span class="lasof2"></span> · กลุ่มที่มีน้อยกว่า 5 คนถูกรวมหรือตัดออกเพื่อป้องกันการระบุตัวบุคคล · ตัวกรองหน่วยจะแสดงโปรไฟล์ของ นขต. ที่หน่วยสังกัด</p>
+  <div class="grid">
+    <div class="card"><h3>คุณวุฒิ</h3><div id="p-edu"></div></div>
+    <div class="card"><h3>เหตุผลการสมัคร</h3><div id="p-reason"></div></div>
+    <div class="card"><h3>ช่องทางรับรู้</h3><div id="p-channel"></div></div>
+    <div class="card"><h3>อายุ ณ วันสมัคร (ปี)</h3><div id="p-age"></div></div>
+    <div class="card"><h3>วันที่ไปคัดเลือก</h3><div id="p-sel"></div></div>
+    <div class="card"><h3>ภูมิลำเนา (สด.9) 10 อันดับ</h3><div id="p-home"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>กลุ่มผู้สมัครที่ใหญ่ที่สุด (อายุ × คุณวุฒิ × เหตุผล)</h3><p class="note">10 กลุ่มแรก</p><div class="tbox" id="tb-seg"></div></div>
+    <div class="card"><h3>ภูมิลำเนาเทียบพื้นที่หน่วย</h3><p class="note">สมัครหน่วยในจังหวัดบ้านเกิด <b id="p-local">—</b> · ตารางคือเส้นทางข้ามจังหวัดที่มากที่สุด 15 อันดับ</p><div class="tbox" id="tb-flow"></div></div>
+  </div>
+</section>
+
+<section id="gaps" hidden>
+  <div class="ins"><h3>สรุปสำคัญ</h3><ul id="ins-gaps"></ul></div>
+  <div><div class="seg" id="g-mode"><button aria-pressed="true" data-m="n">จัดอันดับตามจำนวนคน</button><button aria-pressed="false" data-m="p">จัดอันดับตามร้อยละ</button></div></div>
+  <div class="grid">
+    <div class="card"><h3>หน่วยที่ขาดมากที่สุด 15 อันดับ</h3><p class="note">ตามตัวกรอง · โหมดร้อยละ = ส่วนขาด ÷ ยอดเปิดรับของหน่วย · แถบ = ร้อยละที่ได้แล้ว</p><div id="g-short"></div></div>
+    <div class="card"><h3>หน่วยที่เกินยอดมากที่สุด 15 อันดับ</h3><p class="note">ตามตัวกรอง · โหมดร้อยละ = ส่วนเกิน ÷ ยอดเปิดรับของหน่วย · เส้นตั้ง = ยอดเปิดรับ</p><div id="g-over"></div></div>
+  </div>
+  <div class="card"><h3>ขาด/เกินรายหน่วย</h3><p class="note">ตามตัวกรอง · คลิกหัวคอลัมน์เพื่อเรียง</p><div class="tbox" id="tb-gap"></div></div>
+  <div class="card"><h3>แยกตามพื้นที่ มทบ.</h3><p class="note">นับรายหน่วย จึงมีทั้งขาดและเกินใน มทบ. เดียวกันได้ · ขาด % และ เกิน % เทียบยอดเปิดรับของ มทบ.</p><div class="tbox" id="tb-mtb"></div></div>
+</section>
+
+<section id="map" hidden>
+  <div><div class="seg" id="m-mode"><button aria-pressed="true" data-m="gap">ที่นั่งว่าง</button><button aria-pressed="false" data-m="pct">ร้อยละที่ได้</button><button aria-pressed="false" data-m="home">ผู้สมัครตามภูมิลำเนา</button></div></div>
+  <div class="mapwrap">
+    <div class="card"><h3>แผนที่รายจังหวัด (จังหวัดที่ตั้งหน่วย)</h3><p class="note" id="m-note"></p><div class="map" id="c-map"></div><div class="legend" id="m-leg"></div></div>
+    <div style="display:grid;gap:12px;min-width:0">
+      <div class="card"><h3 id="pv-name">เลือกจังหวัดบนแผนที่</h3><div class="kv" id="pv-kv"></div><h3 style="margin-top:10px">หน่วยที่ยังรับได้</h3><div id="pv-units" class="muted">—</div></div>
+      <div class="card"><h3>จังหวัดที่ยังว่างมากที่สุด</h3><ol id="pv-top" style="margin:0;padding-left:1.3em;font-size:.88rem"></ol></div>
+    </div>
+  </div>
+  <div class="card"><h3>ตารางรายจังหวัด</h3><p class="note">คลิกแถวเพื่อเลือกจังหวัด · ผู้สมัครภูมิลำเนานี้และไหลออก มาจากไฟล์รายชื่อผู้สมัคร (ไหลออก = ภูมิลำเนาอยู่จังหวัดนี้แต่สมัครหน่วยจังหวัดอื่น)</p><div class="tbox" id="tb-prov"></div></div>
+</section>
+
+<details><summary>วิธีคิดและแหล่งข้อมูล</summary><ul>
+  <li>ยอดเปิดรับ ยอดสมัคร ประเภท และผลัด รายหน่วย มาจากหน้ารายงานของระบบรับสมัคร rcm.rta.mi.th ดึงอัตโนมัติทุก 3 ชั่วโมง ถ้ารอบใดดึงไม่สำเร็จหรือตรวจไม่ผ่าน หน้านี้จะคงข้อมูลชุดก่อนหน้า (ดูเวลา "ข้อมูล ณ" ด้านบน)</li>
+  <li>ร้อยละ "ครบแล้ว" นับยอดของแต่ละหน่วยได้ไม่เกินยอดเปิดรับของหน่วยนั้น ส่วนเกินของหน่วยที่เต็มแล้วไม่ชดเชยหน่วยอื่น จึงต่ำกว่าการหารยอดสมัครรวมด้วยยอดเปิดรับรวม</li>
+  <li>ทภ. ในหน้านี้นับตามหน่วยต้นสังกัด (หน่วย นสศ. พล.ป. นปอ. สส. ศบบ. แยกเป็นกลุ่มของตัวเอง)</li>
+  <li>โปรไฟล์ผู้สมัคร (คุณวุฒิ เหตุผล ช่องทาง อายุ ภูมิลำเนา วัน-เวลาที่สมัคร) มาจากไฟล์รายชื่อผู้สมัครที่ระบบส่งออก ไม่อัปเดตอัตโนมัติ แสดงเฉพาะตัวเลขรวม และตัดกลุ่มที่น้อยกว่า 5 คน</li>
+  <li>วันถึงยอดและการเปลี่ยนแปลงรายสัปดาห์เป็นการประมาณการแบบเส้นตรง ไม่ใช่การพยากรณ์</li>
+</ul></details>
+<footer>แหล่งข้อมูล: ระบบรับสมัครพลทหารอาสา rcm.rta.mi.th · ขอบเขตจังหวัด: OpenGISData-Thailand · สมัครออนไลน์ได้ที่ rcm.rta.mi.th</footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(async function(){
+const $=s=>document.querySelector(s), F=n=>n==null?'—':Number(n).toLocaleString('en-US'), P=(v)=>v==null?'—':v.toFixed(1)+'%';
+const r1=v=>Math.round(v*10)/10, sum=(a,f)=>a.reduce((x,y)=>x+f(y),0), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GRPS=['ทภ.1','ทภ.2','ทภ.3','ทภ.4','นสศ.','พล.ป.','นปอ.','สส.','ศบบ.'], AREAS=GRPS.slice(0,4);
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], WD=['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'];
+const TH=d=>{const [y,m,dd]=d.split('-').map(Number);return dd+' '+MON[m-1]+' '+String(y+543).slice(2);};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const stColor=p=>p>=100?'var(--ok)':p>=75?'var(--acc)':p>=50?'var(--warn)':'var(--bad)';
+const tip=$('#tip'); const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';tip.style.top=(e.clientY+14)+'px';}, hideTip=()=>tip.style.display='none';
+
+let meta,live,geo;
+try{[meta,live,geo]=await Promise.all(['data/meta.json','data/live.json','data/provinces.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json();})));}
+catch(e){$('#err').style.display='block';return;}
+
+// ---------- โมเดล ----------
+const M=new Map(meta.units.map(r=>[r[0],{grp:r[1],mtb:r[2],prov:r[3],local:r[4]}]));
+const S=live.series, dates=S.dates, NI=live.units.length;
+const partial=dates[dates.length-1]===live.date; // วันล่าสุดยังไม่ครบวัน
+const idxOf=new Map(dates.map((d,i)=>[d,i]));
+const day=864e5, iso=t=>new Date(t).toISOString().slice(0,10), dT=d=>Date.parse(d+'T00:00:00Z');
+const cumAt=(d,i)=>{let t=dT(d);while(t>=dT(dates[0])){const k=idxOf.get(iso(t));if(k!=null)return S.cum[k][i];t-=day;}return 0;};
+const lastFull=partial?iso(dT(live.date)-day):live.date;
+const U=live.units.map((name,i)=>{const m=M.get(name),c=live.cur[i],o=c[0],s=c[5],f=Math.min(s,o),gap=o-f;
+  const d7=Math.max(0,cumAt(lastFull,i)-cumAt(iso(dT(lastFull)-7*day),i)), p7=Math.max(0,cumAt(iso(dT(lastFull)-7*day),i)-cumAt(iso(dT(lastFull)-14*day),i));
+  let fillDay=null; if(s>=o){for(let k=0;k<dates.length;k++)if(S.cum[k][i]>=o){fillDay=Math.round((dT(dates[k])-dT(dates[0]))/day)+1;break;}}
+  const pct=r1(f/o*100);
+  return {i,unit:name,grp:m.grp,mtb:m.mtb,prov:m.prov,local:m.local,quota:o,a:c[1],b:c[2],c:c[3],d:c[4],apps:s,p1:c[6],p2:c[7],filled:f,gap,surplus:s-f,pct,ratio:r1(s/o*100),
+    d7,p7,eta:gap===0?0:(d7>0?Math.ceil(gap/(d7/7)):null),fillDay,gapPct:r1(gap/o*100),surPct:r1((s-f)/o*100),
+    status:pct>=100?'เต็ม':pct>=90?'ใกล้เต็ม':pct>=75?'กำลังเติม':pct>=50?'ขาด':'ขาดมาก'};});
+const agg=r=>{const s=k=>sum(r,u=>u[k]),quota=s('quota'),filled=s('filled');return {n:r.length,full:r.filter(u=>u.gap===0).length,short:r.filter(u=>u.gap>0).length,quota,apps:s('apps'),filled,pct:quota?r1(filled/quota*100):0,gap:s('gap'),surplus:s('surplus'),d7:s('d7'),p7:s('p7'),a:s('a'),b:s('b'),c:s('c'),d:s('d'),p1:s('p1'),p2:s('p2')};};
+const stCol={'เต็ม':'var(--ok)','ใกล้เต็ม':'var(--acc)','กำลังเติม':'var(--s3)','ขาด':'var(--warn)','ขาดมาก':'var(--bad)'};
+
+// ---------- ตัวกรอง ----------
+const st={grp:'',unit:'',status:'',tab:'overview',gmode:'n',mmode:'gap',prov:null};
+GRPS.forEach(g=>$('#f-grp').insertAdjacentHTML('beforeend',`<option>${g}</option>`));
+const fillUnits=()=>{$('#f-unit').innerHTML='<option value="">ทุกหน่วย</option>'+U.filter(u=>!st.grp||u.grp===st.grp).map(u=>`<option>${esc(u.unit)}</option>`).join('');$('#f-unit').value=st.unit;};
+fillUnits();
+const pick=u=>st.unit?u.unit===st.unit:(st.grp?u.grp===st.grp:true);
+const pickSt=u=>!st.status||(st.status==='short'?u.gap>0:st.status==='full'?u.gap===0:u.pct<50);
+const scopeName=()=>st.unit||st.grp||'ทบ. ทั้งหมด';
+$('#f-grp').onchange=e=>{st.grp=e.target.value;st.unit='';fillUnits();render();};
+$('#f-unit').onchange=e=>{st.unit=e.target.value;if(st.unit)st.grp=M.get(st.unit).grp,$('#f-grp').value=st.grp,fillUnits();render();};
+$('#f-st').onchange=e=>{st.status=e.target.value;render();};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main section,section').forEach(s=>s.hidden=s.id!==st.tab);try{history.replaceState(null,'','#'+st.tab);}catch(e){}render();});
+const seg=(id,key)=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.m;document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+seg('#g-mode','gmode');seg('#m-mode','mmode');
+
+// ---------- คอมโพเนนต์ ----------
+function bars(el,items,{goal=true,max=null,fmt=null}={}){
+  const mx=max||Math.max(100,...items.map(i=>i.p))*1.02;
+  el.innerHTML='<div class="bars">'+items.map(i=>`<div class="lab">${esc(i.l)}</div><div class="trk"><div class="fil" style="width:${Math.min(100,i.p/mx*100).toFixed(1)}%;background:${i.c||stColor(i.p)}"></div>${goal?`<div class="goal" style="left:${(100/mx*100).toFixed(1)}%"></div>`:''}</div><div class="num">${fmt?fmt(i):`<b>${P(i.p)}</b> <span class="muted">${F(i.v)}/${F(i.o)}</span>`}</div>`).join('')+'</div>';
+}
+function dist(el,rows,n){bars(el,rows.map(([l,v])=>({l,v,o:n,p:n?v/n*100:0,c:'var(--acc)'})),{goal:false,max:100,fmt:i=>`<b>${P(i.p)}</b> <span class="muted">${F(i.v)}</span>`});}
+function table(el,cols,rows,{sortKey,dir=-1,onRow,selKey}={}){
+  const key=el.id; const s=table.state[key]||(table.state[key]={k:sortKey,d:dir});
+  const rs=[...rows]; if(s.k){const c=cols.find(c=>c.k===s.k);rs.sort((a,b)=>{const x=a[s.k],y=b[s.k];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'th'):x-y)*s.d;});}
+  el.innerHTML=`<table><thead><tr>${cols.map(c=>`<th class="${c.t?'t':''}" data-k="${c.k}" aria-sort="${s.k===c.k?(s.d>0?'ascending':'descending'):'none'}">${c.l}</th>`).join('')}</tr></thead><tbody>${rs.map((r,j)=>`<tr data-j="${j}" class="${onRow?'click':''} ${selKey&&r[selKey[0]]===selKey[1]?'sel':''}">${cols.map(c=>{const v=r[c.k];const h=c.f?c.f(r):(typeof v==='number'?F(v):esc(v??'—'));return `<td class="${c.t?'t':''} ${c.cls?c.cls(r):''}">${h}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+  el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(s.k===k)s.d*=-1;else{s.k=k;s.d=cols.find(c=>c.k===k).t?1:-1;}table(el,cols,rows,{sortKey,dir,onRow,selKey});});
+  if(onRow)el.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>onRow(rs[+tr.dataset.j]));
+}
+table.state={};
+const pctCell=r=>`<span style="color:${stColor(r.pct)}">${P(r.pct)}</span>`;
+const pill=r=>`<span class="pill"><i style="background:${stCol[r.status]}"></i>${r.status}</span>`;
+function svgBase(el,h){el.innerHTML='';const w=el.clientWidth||600;const m={t:10,r:12,b:26,l:44};const svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${w} ${h}`);return {svg,w,h,m,iw:w-m.l-m.r,ih:h-m.t-m.b,g:svg.append('g').attr('transform',`translate(${m.l},${m.t})`)};}
+const fmtAxisDate=d=>{const x=new Date(d);return x.getUTCDate()+' '+MON[x.getUTCMonth()];};
+
+// ---------- แนวโน้ม (คำนวณรายวัน) ----------
+function daily(sel){
+  const idx=U.filter(sel).map(u=>u.i), quota=sum(U.filter(sel),u=>u.quota);
+  const areaIdx=Object.fromEntries(AREAS.map(a=>[a,U.filter(u=>u.grp===a)]));
+  const out=[];let prevCum=null,win=[];
+  for(let t=dT(dates[0]);t<=dT(dates[dates.length-1]);t+=day){const d=iso(t);
+    let cum=0,fil=0;for(const i of idx){const c=cumAt(d,i);cum+=c;fil+=Math.min(c,U[i].quota);}
+    const n=prevCum==null?cum:Math.max(0,cum-prevCum);prevCum=cum;win.push(n);if(win.length>7)win.shift();
+    const r={date:d,wd:WD[(new Date(t).getUTCDay()+6)%7],n,cum,filled:fil,quota,pct:quota?r1(fil/quota*100):0,ma7:r1(sum(win,x=>x)/win.length)};
+    AREAS.forEach(a=>{const us=areaIdx[a];r[a]=r1(sum(us,u=>Math.min(cumAt(d,u.i),u.quota))/sum(us,u=>u.quota)*100);});
+    out.push(r);}
+  return out;
+}
+
+// ---------- render ----------
+function render(){
+  $('#stamp').textContent=live.stamp; document.querySelectorAll('.stamp2').forEach(e=>e.textContent=live.stamp);
+  const la=meta.listall.asof.split('/');const lasof=la.length===3?`${+la[0]} ${MON[+la[1]-1]} ${la[2].slice(2)}`:meta.listall.asof;
+  $('#lasof').textContent=lasof; document.querySelectorAll('.lasof2').forEach(e=>e.textContent=lasof);
+  document.querySelectorAll('.scope').forEach(e=>e.textContent=scopeName());
+  $('#f-note').textContent=st.tab==='overview'?'หน้าภาพรวมแสดง ทบ. ทั้งหมด (ตัวกรองมีผลกับการ์ดประเภทผู้สมัคร)':'';
+  ({overview,trend,units,people,gaps,map})[st.tab]();
+}
+const ins=(id,arr)=>$(id).innerHTML=arr.filter(Boolean).map(t=>`<li>${t}</li>`).join('');
+
+function overview(){
+  const k=agg(U), wk=daily(()=>true), last=wk[wk.length-1], i0=wk.findIndex(r=>r.date===lastFull), w1=wk[i0], w0=wk[i0-7];
+  const fullAt=d=>U.filter(u=>cumAt(d,u.i)>=u.quota).length;
+  $('#k-apps').innerHTML=`${F(k.apps)} <small>/ ${F(k.quota)}</small>`;$('#k-apps-s').textContent=`คิดเป็น ${P(k.apps/k.quota*100)} ของอัตราเปิดรับ (หารตรงแบบระบบ)`;
+  $('#k-fill').innerHTML=`${F(k.filled)} <small>/ ${F(k.quota)}</small>`;$('#k-meter').style.width=Math.min(100,k.pct)+'%';
+  $('#k-fill-s').innerHTML=`คิดเป็น <b>${P(k.pct)}</b> · นับแต่ละหน่วยไม่เกินยอดเปิดรับ`+(w0?` · 7 วันล่าสุด <span class="${w1.filled-w0.filled>=0?'up':'down'}">+${F(w1.filled-w0.filled)}</span>`:'');
+  $('#k-full').innerHTML=`${F(k.full)} <small>/ ${U.length} หน่วย</small>`;$('#k-full-s').innerHTML=`มีผู้สมัครเกินยอดรวม ${F(k.surplus)} คน`+(w0?` · 7 วันล่าสุดเต็มเพิ่ม ${F(fullAt(lastFull)-fullAt(w0.date))} หน่วย`:'');
+  $('#k-short').innerHTML=`${F(k.short)} <small>/ ${U.length} หน่วย</small>`;$('#k-short-s').textContent=`ยังขาดรวม ${F(k.gap)} อัตรา`;
+  const G=GRPS.map(g=>({grp:g,...agg(U.filter(u=>u.grp===g))}));
+  bars($('#grp-bars'),[...G].sort((a,b)=>b.pct-a.pct).map(g=>({l:g.grp,p:g.pct,v:g.filled,o:g.quota})));
+  const w=agg(U.filter(pick)), t4=w.a+w.b+w.c+w.d;
+  dist($('#web-bars'),[['ทหารกองเกิน 18–20 ปี',w.a],['ทหารกองเกิน 22–26 ปี',w.b],['ทหารกองหนุน',w.c],['จะครบกำหนดปลดฯ',w.d],['เลือกผลัด 1',w.p1],['เลือกผลัด 2',w.p2]],t4);
+  table($('#tb-grp'),[{k:'grp',l:'นขต.',t:1},{k:'n',l:'หน่วย'},{k:'full',l:'เต็ม'},{k:'quota',l:'เปิดรับ'},{k:'apps',l:'สมัคร'},{k:'filled',l:'ครบแล้ว'},{k:'pct',l:'ร้อยละ',f:pctCell},{k:'gap',l:'ขาด'},{k:'surplus',l:'เกิน'},{k:'d7',l:'ใหม่ 7 วัน'}],G,{sortKey:'pct'});
+  const gs=[...G].sort((a,b)=>b.gap-a.gap), b50=U.filter(u=>u.pct<50), rate=sum(U.filter(u=>u.gap>0),u=>u.d7)/7;
+  ins('#ins-overview',[
+    `ยอดสมัครรวม ${P(k.apps/k.quota*100)} ของอัตราเปิดรับ แต่ได้ครบตามยอดหน่วยจริง ${P(k.pct)} เพราะผู้สมัคร ${F(k.surplus)} คนอยู่ในหน่วยที่เต็มแล้ว`,
+    `${gs[0].grp} ขาดมากที่สุด ${F(gs[0].gap)} อัตรา (${(gs[0].gap/k.gap*100).toFixed(0)}% ของยอดที่ขาดทั้ง ทบ.) รองลงมาคือ ${gs[1].grp} (${F(gs[1].gap)}) และ ${gs[2].grp} (${F(gs[2].gap)})`,
+    `มี ${b50.length} หน่วยที่ได้ไม่ถึงครึ่งของยอด รวมขาด ${F(sum(b50,u=>u.gap))} อัตรา`,
+    rate>0?`ถ้าหน่วยที่ยังขาดได้ผู้สมัครเท่าอัตรา 7 วันล่าสุด (${F(Math.round(rate))} คน/วัน) จะใช้อีกประมาณ ${F(Math.ceil(k.gap/rate))} วันจึงครบ (ประมาณการแบบเส้นตรง)`:null]);
+}
+
+function trend(){
+  const D=daily(pick), full=partial?D.slice(0,-1):D, el=$('#c-daily');
+  // daily bars
+  {const b=svgBase(el,240),x=d3.scaleBand().domain(D.map(r=>r.date)).range([0,b.iw]).padding(.15),y=d3.scaleLinear().domain([0,d3.max(D,r=>r.n)||1]).nice().range([b.ih,0]);
+   b.g.append('g').attr('transform',`translate(0,${b.ih})`).call(d3.axisBottom(x).tickValues(D.filter((r,i)=>i%14===0).map(r=>r.date)).tickFormat(fmtAxisDate));
+   b.g.append('g').call(d3.axisLeft(y).ticks(5));
+   b.g.selectAll('rect').data(D).join('rect').attr('x',r=>x(r.date)).attr('width',x.bandwidth()).attr('y',r=>y(r.n)).attr('height',r=>b.ih-y(r.n)).attr('fill',css('--acc')).attr('opacity',(r,i)=>partial&&i===D.length-1?.4:.75)
+    .on('mousemove',(e,r)=>showTip(e,`${TH(r.date)} (${r.wd})<br>สมัครใหม่ ${F(r.n)} คน<br>เฉลี่ย 7 วัน ${F(r.ma7)}`)).on('mouseleave',hideTip);
+   b.g.append('path').datum(full).attr('fill','none').attr('stroke',css('--s2')).attr('stroke-width',2).attr('d',d3.line().x(r=>x(r.date)+x.bandwidth()/2).y(r=>y(r.ma7)));}
+  // cumulative
+  {const b=svgBase($('#c-cum'),240),x=d3.scaleUtc().domain(d3.extent(D,r=>dT(r.date))).range([0,b.iw]),q=D[0].quota,y=d3.scaleLinear().domain([0,Math.max(q,d3.max(D,r=>r.cum))*1.05]).nice().range([b.ih,0]);
+   b.g.append('g').attr('transform',`translate(0,${b.ih})`).call(d3.axisBottom(x).ticks(5).tickFormat(fmtAxisDate));b.g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')));
+   b.g.append('line').attr('x1',0).attr('x2',b.iw).attr('y1',y(q)).attr('y2',y(q)).attr('stroke',css('--fg')).attr('stroke-dasharray','4 4').attr('opacity',.6);
+   b.g.append('path').datum(D).attr('fill','none').attr('stroke',css('--muted')).attr('stroke-width',1.5).attr('d',d3.line().x(r=>x(dT(r.date))).y(r=>y(r.cum)));
+   b.g.append('path').datum(D).attr('fill','none').attr('stroke',css('--acc')).attr('stroke-width',2.5).attr('d',d3.line().x(r=>x(dT(r.date))).y(r=>y(r.filled)));
+   b.svg.on('mousemove',e=>{const [mx]=d3.pointer(e,b.g.node());const t=x.invert(mx),r=D[Math.max(0,Math.min(D.length-1,d3.bisector(r=>dT(r.date)).center(D,t)))];showTip(e,`${TH(r.date)}<br>สมัครสะสม ${F(r.cum)}<br>นับได้ ${F(r.filled)} / ${F(r.quota)} (${P(r.pct)})`);}).on('mouseleave',hideTip);}
+  // pct lines
+  {const b=svgBase($('#c-pct'),240),x=d3.scaleUtc().domain(d3.extent(D,r=>dT(r.date))).range([0,b.iw]),y=d3.scaleLinear().domain([0,100]).range([b.ih,0]);
+   b.g.append('g').attr('transform',`translate(0,${b.ih})`).call(d3.axisBottom(x).ticks(5).tickFormat(fmtAxisDate));b.g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(v=>v+'%'));
+   const cols=['--s1','--s2','--s3','--s4'];AREAS.forEach((a,i)=>b.g.append('path').datum(D).attr('fill','none').attr('stroke',css(cols[i])).attr('stroke-width',1.2).attr('opacity',.8).attr('d',d3.line().x(r=>x(dT(r.date))).y(r=>y(r[a]))));
+   b.g.append('path').datum(D).attr('fill','none').attr('stroke',css('--fg')).attr('stroke-width',2.6).attr('d',d3.line().x(r=>x(dT(r.date))).y(r=>y(r.pct)));
+   b.svg.on('mousemove',e=>{const [mx]=d3.pointer(e,b.g.node());const r=D[Math.max(0,Math.min(D.length-1,d3.bisector(r=>dT(r.date)).center(D,x.invert(mx))))];showTip(e,`${TH(r.date)}<br>${esc(scopeName())} ${P(r.pct)}<br>`+AREAS.map(a=>`${a} ${P(r[a])}`).join('<br>'));}).on('mouseleave',hideTip);
+   $('#pct-leg').innerHTML=`<span><i style="background:var(--fg)"></i>${esc(scopeName())}</span>`+AREAS.map((a,i)=>`<span><i style="background:var(${cols[i]})"></i>${a}</span>`).join('');}
+  // heat
+  const pr=meta.profile[st.grp||'all'], hm=d3.max(pr.heat.flat())||1;
+  $('#c-heat').innerHTML='<div class="heat"><span></span>'+d3.range(24).map(h=>`<span style="text-align:center">${h%3?'':h}</span>`).join('')+pr.heat.map((row,w)=>`<span>${WD[w]}</span>`+row.map((n,h)=>`<div title="${WD[w]} ${h}:00 น. · ${F(n)} ใบสมัคร" style="background:color-mix(in srgb,var(--acc) ${(n/hm*100).toFixed(0)}%,var(--grid))"></div>`).join('')).join('')+'</div>';
+  table($('#tb-daily'),[{k:'date',l:'วันที่',t:1,f:r=>TH(r.date)},{k:'wd',l:'วัน'},{k:'n',l:'สมัครใหม่'},{k:'ma7',l:'เฉลี่ย 7 วัน'},{k:'cum',l:'สะสม'},{k:'filled',l:'ครบแล้ว'},{k:'pct',l:'ร้อยละ',f:r=>P(r.pct)}],D,{sortKey:'date',dir:-1});
+  const pk=full.reduce((a,b)=>b.n>a.n?b:a,full[0]),avg=sum(full,r=>r.n)/full.length,l7=full.slice(-7),p7=full.slice(-14,-7),s7=sum(l7,r=>r.n),sp=sum(p7,r=>r.n);
+  const wd=Array(7).fill(0);pr.heat.forEach((row,w)=>wd[w]=sum(row,v=>v));const tot=sum(wd,v=>v)||1,best=wd.indexOf(Math.max(...wd));
+  const hrs=d3.range(24).map(h=>[h,sum(pr.heat,row=>row[h])]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).sort((a,b)=>a-b);
+  ins('#ins-trend',[`วันที่สมัครมากที่สุดคือ ${TH(pk.date)} (${F(pk.n)} คน) สูงกว่าค่าเฉลี่ยรายวัน ${(pk.n/avg).toFixed(1)} เท่า`,
+    sp?`7 วันล่าสุดมีผู้สมัครใหม่ ${F(s7)} คน ${s7>=sp?'เพิ่มขึ้น':'ลดลง'} ${Math.abs((s7-sp)/sp*100).toFixed(1)}% จาก 7 วันก่อนหน้า (${F(sp)} คน)`:null,
+    `วัน${['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'][best]}มีผู้สมัครมากที่สุด (${(wd[best]/tot*100).toFixed(0)}%) · ช่วงเวลาที่สมัครมากที่สุดคือ ${hrs.map(h=>h+':00').join(', ')} น. (จากไฟล์รายชื่อผู้สมัคร)`]);
+}
+
+function units(){
+  const R=U.filter(u=>(st.grp?u.grp===st.grp:true)&&pickSt(u));
+  table($('#tb-units'),[{k:'unit',l:'หน่วย',t:1},{k:'grp',l:'นขต.',t:1},{k:'mtb',l:'มทบ.',t:1},{k:'prov',l:'จังหวัด',t:1},{k:'quota',l:'เปิดรับ'},{k:'apps',l:'สมัคร'},{k:'pct',l:'ร้อยละ',f:pctCell},{k:'status',l:'สถานะ',t:1,f:pill},{k:'gap',l:'ขาด'},{k:'surplus',l:'เกิน'},{k:'d7',l:'ใหม่ 7 วัน'},{k:'eta',l:'วันถึงยอด',f:r=>r.eta===0?'เต็ม':r.eta==null?'—':F(r.eta)},{k:'fillDay',l:'เต็มเมื่อวันที่ (นับจากเปิดรับ)',f:r=>r.fillDay?F(r.fillDay):'—'},{k:'local',l:'คนในจังหวัด',f:r=>r.local==null?'—':P(r.local)}],R,
+    {sortKey:'gap',onRow:r=>{st.unit=st.unit===r.unit?'':r.unit;st.grp=r.grp;$('#f-grp').value=st.grp;fillUnits();render();},selKey:['unit',st.unit]});
+  let rows; if(!st.grp)rows=GRPS.map(g=>({l:g,...agg(U.filter(u=>u.grp===g))}));
+  else rows=U.filter(u=>u.grp===st.grp).map(u=>({l:u.unit,gap:u.gap,surplus:u.surplus})).sort((a,b)=>(b.gap+b.surplus)-(a.gap+a.surplus)).slice(0,30).sort((a,b)=>b.gap-a.gap||a.surplus-b.surplus);
+  const mx=Math.max(1,...rows.map(r=>Math.max(r.gap,r.surplus)));
+  $('#c-div').innerHTML='<div class="div"><span class="muted">หน่วย</span><span class="muted" style="text-align:right">ขาด</span><span class="muted">เกิน</span>'+rows.map(r=>`<div>${esc(r.l)}</div><div class="l">${r.gap?F(r.gap):''}<span class="b" style="width:${(r.gap/mx*100).toFixed(1)}%;background:var(--bad)"></span></div><div class="r"><span class="b" style="width:${(r.surplus/mx*100).toFixed(1)}%;background:var(--muted)"></span>${r.surplus?F(r.surplus):''}</div>`).join('')+'</div>';
+  const S2=U.filter(u=>st.grp?u.grp===st.grp:true), stall=S2.filter(u=>u.gap>0&&u.d7===0).sort((a,b)=>b.gap-a.gap), fast=S2.filter(u=>u.fillDay).sort((a,b)=>a.fillDay-b.fillDay);
+  ins('#ins-units',[`${st.grp||'ทบ.'} มี ${S2.length} หน่วย เต็มแล้ว ${S2.filter(u=>u.gap===0).length} หน่วย ยังขาด ${S2.filter(u=>u.gap>0).length} หน่วย`,
+    stall.length?`${stall.length} หน่วยยังขาดแต่ไม่มีผู้สมัครใหม่ใน 7 วันล่าสุด เช่น ${stall.slice(0,3).map(u=>`${esc(u.unit)} (ขาด ${F(u.gap)})`).join(', ')}`:'ทุกหน่วยที่ยังขาดยังมีผู้สมัครใหม่ใน 7 วันล่าสุด',
+    fast.length?`หน่วยที่เต็มเร็วที่สุดนับจากวันเปิดรับ: ${fast.slice(0,3).map(u=>`${esc(u.unit)} (${u.fillDay} วัน)`).join(', ')}`:null]);
+}
+
+function people(){
+  const key=st.grp||'all',pr=meta.profile[key],n=pr.n;
+  document.querySelectorAll('.pscope').forEach(e=>e.textContent=st.grp||'ทบ. ทั้งหมด');$('#p-n').textContent=F(n);
+  ['edu','reason','channel','age','sel','home'].forEach(d=>dist($('#p-'+d),pr[d],n));
+  table($('#tb-seg'),[{k:'r',l:'อันดับ'},{k:'age',l:'อายุ',t:1},{k:'edu',l:'คุณวุฒิ',t:1},{k:'reason',l:'เหตุผล',t:1},{k:'n',l:'คน'},{k:'sh',l:'สัดส่วน',f:r=>P(r.sh)}],pr.seg.map((s,i)=>({r:i+1,age:s[0],edu:s[1],reason:s[2],n:s[3],sh:s[3]/n*100})),{sortKey:'n'});
+  $('#p-local').textContent=P(pr.local/n*100);
+  table($('#tb-flow'),[{k:'home',l:'ภูมิลำเนา',t:1},{k:'to',l:'จังหวัดที่ตั้งหน่วย',t:1},{k:'n',l:'คน'}],pr.flows.map(f=>({home:f[0],to:f[1],n:f[2]})),{sortKey:'n'});
+  const top=pr.seg[0],sm=pr.channel.find(r=>r[0]==='Social Media'),low=sum(pr.edu.filter(r=>r[0]==='ต่ำกว่า ม.3'||r[0]==='ม.3'),r=>r[1]),yg=sum(pr.age.filter(r=>r[0]==='16–17'||r[0]==='18–19'),r=>r[1]);
+  ins('#ins-people',[top?`กลุ่มใหญ่ที่สุดคืออายุ ${top[0]} ปี วุฒิ ${top[1]} เหตุผล "${esc(top[2])}" (${F(top[3])} คน ${P(top[3]/n*100)})`:null,
+    sm?`รู้ข่าวจาก Social Media ${P(sm[1]/n*100)} ส่วนใหญ่ยังมาจากสัสดีและหน่วยทหาร`:null,
+    `วุฒิ ม.3 หรือต่ำกว่า ${P(low/n*100)} · อายุไม่เกิน 19 ปี ${P(yg/n*100)} · สมัครหน่วยในจังหวัดบ้านเกิด ${P(pr.local/n*100)}`]);
+}
+
+function gaps(){
+  const R=U.filter(pick), m=st.gmode;
+  const sh=R.filter(u=>u.gap>0).sort((a,b)=>m==='n'?b.gap-a.gap:b.gapPct-a.gapPct).slice(0,15);
+  bars($('#g-short'),sh.map(u=>({l:`${u.unit} (${u.grp})`,p:u.pct,v:u.apps,o:u.quota})),{max:100,fmt:i=>`<b>${P(i.p)}</b> <span class="muted">ขาด ${F(i.o-i.v)}</span>`});
+  const ov=R.filter(u=>u.surplus>0).sort((a,b)=>m==='n'?b.surplus-a.surplus:b.surPct-a.surPct).slice(0,15), mx=Math.max(110,...ov.map(u=>u.ratio));
+  bars($('#g-over'),ov.map(u=>({l:`${u.unit} (${u.grp})`,p:u.ratio,v:u.apps,o:u.quota,c:'var(--ok)'})),{max:mx*1.02,fmt:i=>`<b>${P(i.p)}</b> <span class="muted">เกิน ${F(i.v-i.o)}</span>`});
+  table($('#tb-gap'),[{k:'unit',l:'หน่วย',t:1},{k:'grp',l:'นขต.',t:1},{k:'mtb',l:'มทบ.',t:1},{k:'prov',l:'จังหวัด',t:1},{k:'quota',l:'เปิดรับ'},{k:'filled',l:'ได้'},{k:'pct',l:'ร้อยละ',f:pctCell},{k:'gap',l:'ขาด',cls:r=>r.gap?'neg':''},{k:'gapPct',l:'ขาด %',f:r=>P(r.gapPct)},{k:'surplus',l:'เกิน'},{k:'surPct',l:'เกิน %',f:r=>P(r.surPct)}],R.filter(pickSt),{sortKey:'gap'});
+  const mt=d3.groups(R,u=>u.mtb).map(([mtb,r])=>{const a=agg(r);return {mtb,area:'ทภ.'+mtb.replace('มทบ.','')[0],...a,gapPct:r1(a.gap/a.quota*100),surPct:r1(a.surplus/a.quota*100)};});
+  table($('#tb-mtb'),[{k:'mtb',l:'มทบ.',t:1},{k:'area',l:'พื้นที่',t:1},{k:'n',l:'หน่วย'},{k:'short',l:'ยังขาด'},{k:'quota',l:'เปิดรับ'},{k:'apps',l:'สมัคร'},{k:'pct',l:'ร้อยละ',f:pctCell},{k:'gap',l:'ขาด'},{k:'gapPct',l:'ขาด %',f:r=>P(r.gapPct)},{k:'surplus',l:'เกิน'},{k:'surPct',l:'เกิน %',f:r=>P(r.surPct)}],mt,{sortKey:'gap'});
+  const mg=[...mt].sort((a,b)=>b.gap-a.gap).slice(0,3), o2=R.filter(u=>u.ratio>=200).sort((a,b)=>b.ratio-a.ratio);
+  ins('#ins-gaps',[`${esc(scopeName())}: ยังขาด ${R.filter(u=>u.gap>0).length} หน่วย รวม ${F(sum(R,u=>u.gap))} อัตรา · เกินยอด ${R.filter(u=>u.surplus>0).length} หน่วย รวม ${F(sum(R,u=>u.surplus))} คน`,
+    mg.length?`มทบ. ที่ขาดมากที่สุด: ${mg.map(m=>`${m.mtb} ขาด ${F(m.gap)} (${m.pct.toFixed(0)}%)`).join(', ')}`:null,
+    o2.length?`${o2.length} หน่วยมีผู้สมัครตั้งแต่ 2 เท่าของยอดขึ้นไป เช่น ${o2.slice(0,3).map(u=>`${esc(u.unit)} ${(u.ratio/100).toFixed(1)} เท่า`).join(', ')}`:null]);
+}
+
+function map(){
+  const R=U.filter(pick), pv=d3.groups(R,u=>u.prov).map(([prov,r])=>({prov,...agg(r),units:r}));
+  const PV=new Map(pv.map(p=>[p.prov,p])), H=meta.provHome;
+  const rows=pv.map(p=>({prov:p.prov,n:p.n,short:p.short,quota:p.quota,apps:p.apps,pct:p.pct,gap:p.gap,surplus:p.surplus,home:H[p.prov]?H[p.prov][0]:null,out:H[p.prov]?H[p.prov][1]:null}));
+  const m=st.mmode, el=$('#c-map');el.innerHTML='';const w=Math.min(el.clientWidth||460,460),h=w*1.75;
+  const proj=d3.geoMercator().fitSize([w,h],geo),path=d3.geoPath(proj),svg=d3.select(el).append('svg').attr('viewBox',`0 0 ${w} ${h}`);
+  const gmax=d3.max(rows,r=>r.gap)||1,hmax=d3.max(Object.values(H),v=>v[0])||1;
+  const gapC=d3.scaleSequential(d3.interpolateYlOrRd).domain([0,gmax]),homeC=d3.scaleSequential(d3.interpolateBlues).domain([0,hmax]);
+  const pctC=p=>p>=100?'#2e9e4f':p>=90?'#8fc06a':p>=75?'#e8d35a':p>=50?'#ef9d3c':'#d9482f';
+  const fill=name=>{if(m==='home')return H[name]?homeC(H[name][0]):css('--grid');const p=PV.get(name);if(!p)return css('--grid');if(m==='pct')return pctC(p.pct);return p.gap===0?'#9a9a9a':gapC(p.gap);};
+  svg.selectAll('path').data(geo.features).join('path').attr('d',path).attr('fill',f=>fill(f.properties.name)).classed('on',f=>f.properties.name===st.prov)
+    .on('mousemove',(e,f)=>{const n=f.properties.name,p=PV.get(n);showTip(e,`<b>${esc(n)}</b><br>`+(p?`ว่าง ${F(p.gap)} ที่ · ได้ ${P(p.pct)}<br>${p.n} หน่วย`:'ไม่มีหน่วยเปิดรับ')+(H[n]?`<br>ผู้สมัครภูมิลำเนานี้ ${F(H[n][0])} คน`:''));}).on('mouseleave',hideTip)
+    .on('click',(e,f)=>{st.prov=f.properties.name;render();});
+  $('#m-note').textContent=m==='gap'?'ที่นั่งว่าง = ยอดเปิดรับ − ผู้สมัครที่นับได้ ของหน่วยในจังหวัด · สีเข้มยิ่งว่างมาก · เทา = เต็มแล้ว':m==='pct'?'ร้อยละที่ได้ของหน่วยในจังหวัด เทียบยอดเปิดรับ':'จำนวนผู้สมัครที่ภูมิลำเนาอยู่จังหวัดนั้น (จากไฟล์รายชื่อผู้สมัคร ทุกหน่วย)';
+  $('#m-leg').innerHTML=m==='pct'?[['≥100%','#2e9e4f'],['90–99%','#8fc06a'],['75–89%','#e8d35a'],['50–74%','#ef9d3c'],['<50%','#d9482f']].map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')+'<span><i style="background:var(--grid)"></i>ไม่มีหน่วย</span>':`<span>น้อย</span><span style="display:inline-block;width:120px;height:10px;background:linear-gradient(90deg,${m==='gap'?gapC(0)+','+gapC(gmax):homeC(0)+','+homeC(hmax)})"></span><span>มาก</span>`+(m==='gap'?'<span><i style="background:#9a9a9a"></i>เต็มแล้ว</span>':'');
+  const p=st.prov&&PV.get(st.prov);$('#pv-name').textContent=st.prov||'เลือกจังหวัดบนแผนที่';
+  $('#pv-kv').innerHTML=p?`<span>หน่วยเปิดรับ</span><b>${p.n}</b><span>เปิดรับ</span><b>${F(p.quota)}</b><span>สมัคร</span><b>${F(p.apps)}</b><span>ร้อยละที่ได้</span><b>${P(p.pct)}</b><span>ที่นั่งว่าง</span><b>${F(p.gap)}</b>`:(st.prov?'<span>ไม่มีหน่วยเปิดรับในตัวกรองนี้</span><b></b>':'');
+  $('#pv-units').innerHTML=p?(p.units.filter(u=>u.gap>0).sort((a,b)=>b.gap-a.gap).map(u=>`${esc(u.unit)} — ว่าง ${F(u.gap)}`).join('<br>')||'ทุกหน่วยเต็มแล้ว'):'—';
+  $('#pv-top').innerHTML=[...rows].filter(r=>r.gap>0).sort((a,b)=>b.gap-a.gap).slice(0,10).map(r=>`<li>${esc(r.prov)} ว่าง ${F(r.gap)} ที่ (ได้ ${P(r.pct)})</li>`).join('');
+  table($('#tb-prov'),[{k:'prov',l:'จังหวัด',t:1},{k:'n',l:'หน่วย'},{k:'short',l:'หน่วยยังว่าง'},{k:'quota',l:'เปิดรับ'},{k:'apps',l:'สมัคร'},{k:'pct',l:'ร้อยละ',f:pctCell},{k:'gap',l:'ที่นั่งว่าง'},{k:'surplus',l:'เกิน'},{k:'home',l:'ผู้สมัครภูมิลำเนานี้'},{k:'out',l:'ไหลออก'}],rows,{sortKey:'gap',onRow:r=>{st.prov=r.prov;render();},selKey:['prov',st.prov]});
+}
+
+const h=(location.hash||'').slice(1);const tb=document.querySelector(`#tabs [data-tab="${h}"]`);if(tb)tb.click();else render();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,200);});
+})();
+</script>
+</body>
+</html>
