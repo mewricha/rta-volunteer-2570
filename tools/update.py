@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""ตรวจข้อมูลที่ดึงจากเว็บ แล้วอัปเดต data/live.json
+"""ตรวจข้อมูลที่ดึงจากเว็บ (tools/extract.js v2) แล้วอัปเดต data/live.json — ใช้ข้อมูลจากเว็บ rcm อย่างเดียว
 usage: python3 tools/update.py delta.json  (รันที่โฟลเดอร์ราก repo)
-exit 0 = อัปเดตแล้ว (ให้ commit/push) · 2 = ข้อมูลยังเป็นชุดเดิม (ไม่ต้องทำอะไร) · 1 = ตรวจไม่ผ่าน (ห้าม push)"""
+exit 0 = อัปเดตแล้ว (ให้ commit/push) · 2 = ข้อมูลยังเป็นชุดเดิม (ไม่ต้องทำอะไร) · 1 = ตรวจไม่ผ่าน (ห้าม push)
+cur ต่อหน่วย = [o,a,b,c,d,s,p1,p2,ch1,ch2,ch3,ch4]  (ch = รับรู้ผ่าน หน่วยทหาร/หน่วยสัสดี/Social Media/กอ.รมน.จว.)"""
 import json, sys
 
 def fail(m):
@@ -9,29 +10,30 @@ def fail(m):
 
 d = json.load(open(sys.argv[1], encoding='utf-8'))
 L = json.load(open('data/live.json', encoding='utf-8'))
-meta = json.load(open('data/meta.json', encoding='utf-8'))
 if not d.get('ok'):
     fail('สคริปต์ดึงข้อมูลรายงานปัญหา: ' + '; '.join(d.get('problems', [])))
-grp = {u[0]: u[1] for u in meta['units']}
+if d.get('v') != 2:
+    fail('ต้องใช้ tools/extract.js รุ่น v2 (อ่าน data2.rep.php)')
 rows = {r[1]: r for r in d['rta']}
 if len(rows) != len(d['rta']):
     fail('มีชื่อหน่วยซ้ำในข้อมูลจากเว็บ')
 if set(rows) != set(L['units']):
     fail('รายชื่อหน่วยเปลี่ยน เพิ่ม: %s ขาด: %s' % (sorted(set(rows) - set(L['units']))[:5], sorted(set(L['units']) - set(rows))[:5]))
-for n, r in rows.items():
-    if r[0] != grp[n]:
-        fail(f'{n} ย้ายสังกัด {grp[n]} -> {r[0]}')
-    o, a, b, c, dd, s, p1, p2 = r[2:10]
-    if a + b + c + dd != s or p1 + p2 != s:
-        fail(f'{n} ผลรวมประเภทหรือผลัดไม่เท่ายอดสมัคร')
-    if min(r[2:10]) < 0 or o <= 0:
+for i, n in enumerate(L['units']):
+    r = rows[n]
+    if len(r) != 15:
+        fail(f'{n} จำนวนช่องไม่ใช่ 15')
+    if r[0] != L['grp'][i] or r[2] != L['mtb'][i]:
+        fail(f'{n} ย้ายสังกัด/มทบ. {L["grp"][i]}/{L["mtb"][i]} -> {r[0]}/{r[2]} ต้องตรวจด้วยมือ')
+    o, a, b, c, dd, s, p1, p2, *ch = r[3:15]
+    if a + b + c + dd != s or p1 + p2 != s or sum(ch) != s:
+        fail(f'{n} ผลรวมประเภท/ผลัด/ช่องทางรับรู้ไม่เท่ายอดสมัคร')
+    if min(r[3:15]) < 0 or o <= 0:
         fail(f'{n} มีค่าติดลบหรือยอดเปิดรับเป็นศูนย์')
-cur = [rows[n][2:10] for n in L['units']]
+cur = [rows[n][3:15] for n in L['units']]
 so, ss = sum(x[0] for x in cur), sum(x[5] for x in cur)
-if so != d['card'][0]:
-    fail(f'ยอดเปิดรับรายหน่วยรวม {so} ไม่เท่าการ์ดสรุป {d["card"][0]}')
-if abs(ss - d['card'][1]) > max(30, d['card'][1] * 0.005):
-    fail(f'ยอดสมัครรายหน่วยรวม {ss} ห่างจากการ์ดสรุป {d["card"][1]}')
+if [so, ss] != d['card']:
+    fail(f'ผลรวมรายหน่วย {so}/{ss} ไม่เท่ายอดสรุป {d["card"]}')
 old_o, old_s = sum(x[0] for x in L['cur']), sum(x[5] for x in L['cur'])
 if so != old_o:
     fail(f'ยอดเปิดรับรวม ทบ. เปลี่ยน {old_o} -> {so} ต้องตรวจด้วยมือ')
@@ -42,7 +44,7 @@ if d['date'] < L['date']:
     fail(f'วันที่ข้อมูล {d["date"]} เก่ากว่าข้อมูลเดิม {L["date"]}')
 if ss < old_s * 0.98:
     fail(f'ยอดสมัครลดลงผิดปกติ {old_s} -> {ss}')
-if d['stamp'] == L['stamp'] and not moved:
+if d['stamp'] == L['stamp'] and not moved and cur == L['cur']:
     print('SKIP: ข้อมูลยังเป็นชุดเดิม', L['stamp']); sys.exit(2)
 S = L['series']
 snap = [x[5] for x in cur]
