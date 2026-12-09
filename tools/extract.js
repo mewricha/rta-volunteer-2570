@@ -1,8 +1,5 @@
 // วางโค้ดนี้ทั้งหมดใน javascript_tool บนหน้า https://rcm.rta.mi.th/mod/report/rep.php
-// v2 (9 ธ.ค. 69): หน้า rep.php เปลี่ยนเป็นหน้า JS ที่โหลด data2.rep.php (JSON ก้อนเดียว) จึงอ่านจาก JSON นี้ครั้งเดียว
-// คืนค่าสตริง JSON: {ok, problems, v:2, stamp, date, card:[เปิดรับ ทบ., สมัคร ทบ.],
-//   rta:[[นขต., หน่วย, มทบ., o,a,b,c,d,s,p1,p2,ch1,ch2,ch3,ch4]...]}
-//   o=เปิดรับ a-d=ประเภท s=รวม p1,p2=ผลัด ch1-4=รับรู้ผ่าน หน่วยทหาร/หน่วยสัสดี/Social Media/กอ.รมน.จว.
+// v2 (9 ธ.ค. 69) อ่าน data2.rep.php ครั้งเดียว คืน {ok,problems,v:2,stamp,date,card:[เปิดรับ ทบ.,สมัคร ทบ.],rta:[[นขต.,หน่วย,มทบ.,o,a,b,c,d,s,p1,p2,ch1..ch4]]} ch=รับรู้ผ่าน หน่วยทหาร/สัสดี/Social/กอ.รมน.
 await (async()=>{
 const P=[];
 const r=await fetch('https://rcm.rta.mi.th/mod/report/data2.rep.php',{cache:'no-store'});
